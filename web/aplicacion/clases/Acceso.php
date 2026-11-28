@@ -30,19 +30,12 @@ class Acceso {
      if (!isset($_SESSION))    
          return false;
      
-     if ($this->_validado)
-     {
-         $_SESSION["acceso"]["validado"]=true;
+         $_SESSION["acceso"]["validado"]=$this->_validado;
          $_SESSION["acceso"]["nick"]=$this->_nick;
          $_SESSION["acceso"]["nombre"]=$this->_nombre;
          $_SESSION["acceso"]["permisos"]=$this->_permisos;
+
          return true;
-     }
-    //  else 
-    //  {
-         $_SESSION["acceso"]["validado"]=false;
-         return false;
-     //}
     }
     
     /**
@@ -106,6 +99,9 @@ class Acceso {
      */
     public function quitarRegistroUsuario():bool {
         $this->_validado = false;
+        $this->_nick="";
+        $this->_nombre="";
+        $this->_permisos=[];
         if (!$this->escribirASesion())
              return false;
 

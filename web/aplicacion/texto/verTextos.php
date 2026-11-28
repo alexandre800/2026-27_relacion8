@@ -2,6 +2,11 @@
 
 include_once(dirname(__FILE__) . "/../../cabecera.php");
 
+if (!$acceso->hayUsuario()){
+    paginaError("Inicie sesión para acceder a esta página");
+    exit;
+}
+
 $barra = [
     ["TEXTO" => "Inicio", "ENLACE" => "../../index.php"],
     ["TEXTO" => "Relación 8", "ENLACE" => "../principal/index.php"],

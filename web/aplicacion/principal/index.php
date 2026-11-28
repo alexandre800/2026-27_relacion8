@@ -6,8 +6,15 @@ $barra = [
     ["TEXTO" => "Relación 8", "ENLACE" => "index.php"],
 ];
 
+// if (isset($_POST["login"])) {
+//     header("location: ../acceso/login.php");
+// }
+// if (isset($_POST["logout"])) {
+//     $acceso->quitarRegistroUsuario();
+// }
+
 //controlador
-$visitas=0;
+$visitas = 0;
 if (isset($_COOKIE['visitas'])) {
     $visitas = $_COOKIE['visitas'] + 1;
 } else {
@@ -31,17 +38,19 @@ finCuerpo();
 
 // **********************************************************
 //vista
-function cabecera($fondo, $texto) {
-    ?>
+function cabecera($fondo, $texto)
+{
+?>
     <style>
-        body{
+        body {
             color: <?= $texto ?>;
         }
+
         #documento {
             background-color: <?= $fondo ?>;
         }
     </style>
-    <?php
+<?php
 }
 
 //vista
@@ -49,7 +58,12 @@ function cuerpo($contVisitas)
 {
 
 ?>
-    <?php 
+
+    <!-- <form action="" method="post">
+        <input type="submit" name="login" value="Iniciar sesión">
+        <input type="submit" name="logout" value="Cerrar sesión">
+    </form> -->
+    <?php
     echo "El usuario ha entrado {$contVisitas} veces a la página";
     ?>
     <br><a href="personalizar.php">Personalizar colores</a>

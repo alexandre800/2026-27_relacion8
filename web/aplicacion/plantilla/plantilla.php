@@ -1,11 +1,23 @@
 <?php
 
+session_start(); //inicia la sesion
+
+$aclArray = new ACLArray();
+$acceso = new Acceso();
+
+if (isset($_POST["login"])) {
+    header("location: ../acceso/login.php");
+}
+if (isset($_POST["logout"])) {
+    $acceso->quitarRegistroUsuario();
+}
+
 function paginaError($mensaje)
 {
     header("HTTP/1.0 404 $mensaje");
     inicioCabecera("PRACTICA");
     finCabecera();
-    // inicioCuerpo("ERROR", $ubicacion);
+    inicioCuerpo("ERROR", []);
     echo "<br />\n";
     echo $mensaje;
     echo "<br />\n";
@@ -60,11 +72,19 @@ function inicioCuerpo($cabecera, array $ubicacion)
         <div id="documento">
 
             <header>
-                <h1 id="titulo"><a href="../../index.php"><img src="../../imagenes/home.png"></a>  <?php echo $cabecera; ?></h1>
+                <h1 id="titulo"><a href="../../index.php"><img src="../../imagenes/home.png"></a> <?php echo $cabecera; ?></h1>
             </header>
 
             <div id="barraLogin">
-
+                <h3>Sesión iniciada: <?php
+                                        if ($acceso->hayUsuario() === true)
+                                            echo $_SESSION["acceso"]["nick"];
+                                        else
+                                            echo "No"; ?></h3>
+                <form action="" method="post">
+                <input type="submit" name="login" value="Iniciar sesión">
+                <input type="submit" name="logout" value="Cerrar sesión">
+                </form>
             </div>
 
             <div id="barraMenu">
