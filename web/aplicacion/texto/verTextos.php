@@ -2,6 +2,7 @@
 
 include_once(dirname(__FILE__) . "/../../cabecera.php");
 
+//si no hemos iniciado sesión, muestra la página de error
 if (!$acceso->hayUsuario()){
     paginaError("Inicie sesión para acceder a esta página");
     exit;
@@ -14,7 +15,7 @@ $barra = [
 ];
 
 //si se registra un nuevo texto, se añade a $SESSION["textos"]
-//el nuevo texto
+//el nuevo objeto RegistroTexto
 if (isset($_POST["registrar"])) {
     
     $texto=$_POST["inputTxt"] ?? ""; //si le llega vacío no hace nada
@@ -37,10 +38,6 @@ if(isset($_POST["limpiar"])){
 //el array $textos
 $textos = $_SESSION["textos"];
 
-//se guardan los valores de las cookies con los colores
-//en variables
-// $fondo = $_COOKIE['fondo'] ?? 'white';
-// $texto = $_COOKIE['texto'] ?? 'black';
 
 //vista
 inicioCabecera("RELACION 8");
@@ -59,7 +56,7 @@ function cuerpo(array $textos)
 
 ?>
 
-    <!--formulario para cambiar colores-->
+    <!--formulario para registrar textos-->
     <form action="" method="post">
 
         Introduzca texto: <input type="text" name="inputTxt">
@@ -69,6 +66,7 @@ function cuerpo(array $textos)
 
     <form action="" method="post">
         <textarea rows="25" cols="85" readonly><?php
+        //muestra todos los textos con su fecha
         foreach($textos as $texto) {
             echo $texto->getFechaHora()->format("d/M/Y H:i:s")
                 ." ---> ".$texto->getCadena().PHP_EOL.PHP_EOL;

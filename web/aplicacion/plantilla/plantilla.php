@@ -1,17 +1,13 @@
 <?php
 
-session_start(); //inicia la sesion
-
-$aclArray = new ACLArray();
-$acceso = new Acceso();
-
-if (isset($_POST["login"])) {
-    header("location: ../acceso/login.php");
-}
-if (isset($_POST["logout"])) {
-    $acceso->quitarRegistroUsuario();
-}
-
+/**
+ * Muestra una página de error con un mensaje personalizado como
+ * parámetro, perfecta para mostrar cuando no tenemos acceso a
+ * ciertas páginas
+ *
+ * @param [type] $mensaje
+ * @return void
+ */
 function paginaError($mensaje)
 {
     header("HTTP/1.0 404 $mensaje");
@@ -76,15 +72,12 @@ function inicioCuerpo($cabecera, array $ubicacion)
             </header>
 
             <div id="barraLogin">
+                <!--muestra el nick del usuario validado en todas las páginas-->
                 <h3>Sesión iniciada: <?php
-                                        if ($acceso->hayUsuario() === true)
-                                            echo $_SESSION["acceso"]["nick"];
-                                        else
-                                            echo "No"; ?></h3>
-                <form action="" method="post">
-                <input type="submit" name="login" value="Iniciar sesión">
-                <input type="submit" name="logout" value="Cerrar sesión">
-                </form>
+                    if ($_SESSION["acceso"]["validado"] === true)
+                        echo $_SESSION["acceso"]["nick"];
+                    else
+                        echo "No"; ?></h3>
             </div>
 
             <div id="barraMenu">

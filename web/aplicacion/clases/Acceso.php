@@ -133,7 +133,7 @@ class Acceso {
 
        foreach($this->_permisos as $clave=>$valor){
             if($clave===$numero)
-                return true;
+                return $valor;
        }
 
        return false;

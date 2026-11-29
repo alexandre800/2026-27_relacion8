@@ -33,7 +33,7 @@ class ACLArray extends ACLBase
     function __construct()
     {
         //añade los roles
-        $this->anadirRole("normales", [1 => true]);
+        $this->anadirRole("normales", [2 => true]);
         $this->anadirRole("administradores", [1 => true, 2 => true]);
 
         //añade los usuario
@@ -71,7 +71,8 @@ class ACLArray extends ACLBase
 
         //inicializo un array con todos los permisos a false
         $per = [
-            1 => false
+            1 => false,
+            2 => false
         ];
 
         //compruebo si ya existe el role

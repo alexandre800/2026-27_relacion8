@@ -6,21 +6,24 @@ $barra = [
     ["TEXTO" => "Relación 8", "ENLACE" => "index.php"],
 ];
 
-// if (isset($_POST["login"])) {
-//     header("location: ../acceso/login.php");
-// }
-// if (isset($_POST["logout"])) {
-//     $acceso->quitarRegistroUsuario();
-// }
+//si se pulsa el botón de iniciar sesión, redirige a login.php 
+if (isset($_POST["login"])) {
+    header("location: ../acceso/login.php");
+}
+//si se pulsa el botón de cerrar sesión, redirige a logout.php 
+if (isset($_POST["logout"])) {
+    header("location: ../acceso/logout.php");
+}
 
 //controlador
 $visitas = 0;
 if (isset($_COOKIE['visitas'])) {
+    //aumenta el número de visitas cada vez que se entre a index
     $visitas = $_COOKIE['visitas'] + 1;
 } else {
     $visitas = 1;
 }
-
+//guarda el contador en la cookie visitas
 setcookie('visitas', $visitas);
 
 //se guardan los valores de las cookies con los colores
@@ -59,11 +62,13 @@ function cuerpo($contVisitas)
 
 ?>
 
-    <!-- <form action="" method="post">
+    <!--solo en index.php, se puede iniciar o cerrar sesión-->
+    <form action="" method="post">
         <input type="submit" name="login" value="Iniciar sesión">
         <input type="submit" name="logout" value="Cerrar sesión">
-    </form> -->
-    <?php
+    </form>
+
+<?php
     echo "El usuario ha entrado {$contVisitas} veces a la página";
     ?>
     <br><a href="personalizar.php">Personalizar colores</a>

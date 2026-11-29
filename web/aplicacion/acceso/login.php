@@ -8,32 +8,30 @@ $barra = [
     ["TEXTO" => "Inicio sesión", "ENLACE" => "login.php"]
 ];
 
+// Mensaje de error a mostrar en caso necesario
 $error = "";
 
+// Procesamiento del formulario de inicio de sesión
 if (isset($_POST["registrar"])) {
 
     $nick = $_POST["nick"] ?? "";
     $passwd = $_POST["passwd"] ?? "";
 
+    // Comprueba si el usuario y contraseña son válidos
     if ($aclArray->esValido($nick, $passwd)) {
 
+        //necesitamos el codigo del usuario antes de registrarlo
         $codUsuario = $aclArray->getCodUsuario($nick);
         if ($acceso->registrarUsuario(
             $nick,
             $aclArray->getNombre($codUsuario),
             $aclArray->getPermisos($codUsuario)
-        )) {
+        )) {//si no hay fallos, devuelve a index
             header("location: ../principal/index.php");
         } else
             $error = "Fallo al registrar el usuario";
     } else
         $error = "El usuario o la contraseña no son válidas";
-
-    // if (!$acceso->puedePermiso(2)){
-    //     paginaError("Acceso no permitido");
-    //     exit;
-    // }
-
 
 }
 

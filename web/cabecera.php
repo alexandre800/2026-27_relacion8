@@ -37,7 +37,7 @@ const COLORESFONDO = [
     "morado"=>"purple"
 ];
 
-// session_start();//inicia la sesion
+session_start();//inicia la sesion
 
-// $aclArray = new ACLArray();
-// $acceso = new Acceso();
+$aclArray = new ACLArray();
+$acceso = new Acceso();
