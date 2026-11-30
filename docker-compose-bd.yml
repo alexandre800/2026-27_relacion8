@@ -27,14 +27,14 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - 8087:80
+      - 8088:80
 
   phpmyadmin:
     image: phpmyadmin
     depends_on:
       - bd
     ports:
-      - 8087:80
+      - 8090:80
     environment:
       - PMA_HOST=BD
 
