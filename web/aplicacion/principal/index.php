@@ -73,6 +73,7 @@ function cuerpo($contVisitas)
     ?>
     <br><a href="personalizar.php">Personalizar colores</a>
     <br><a href="../texto/verTextos.php">Ver textos</a>
+    <br><br><a href="../config/acceso_bd.php">Acceso a la base de datos</a>
 <?php
 
 }

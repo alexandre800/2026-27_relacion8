@@ -74,7 +74,8 @@ function inicioCuerpo($cabecera, array $ubicacion)
             <div id="barraLogin">
                 <!--muestra el nick del usuario validado en todas las páginas-->
                 <h3>Sesión iniciada: <?php
-                    if ($_SESSION["acceso"]["validado"] === true)
+                    if (isset($_SESSION["acceso"]["validado"]) 
+                        && $_SESSION["acceso"]["validado"] === true)
                         echo $_SESSION["acceso"]["nick"];
                     else
                         echo "No"; ?></h3>
