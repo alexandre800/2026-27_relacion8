@@ -68,12 +68,15 @@ function cuerpo($contVisitas)
         <input type="submit" name="logout" value="Cerrar sesión">
     </form>
 
+    <h2>Relación 8</h2>
 <?php
     echo "El usuario ha entrado {$contVisitas} veces a la página";
     ?>
     <br><a href="personalizar.php">Personalizar colores</a>
     <br><a href="../texto/verTextos.php">Ver textos</a>
-    <br><br><a href="../usuarios/index.php">Usuarios</a>
+
+    <h2>Relación 9</h2>
+    <a href="../usuarios/index.php">Usuarios</a>
 <?php
 
 }

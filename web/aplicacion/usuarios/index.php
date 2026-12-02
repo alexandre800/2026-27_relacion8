@@ -46,6 +46,7 @@ function cuerpo(array $f){
                     <th>fecha nacimiento</th>
                     <th>borrado</th>
                     <th>foto</th>
+                    <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -59,14 +60,25 @@ function cuerpo(array $f){
                     echo "<td>{$fila["poblacion"]}</td>";
                     echo "<td>{$fila["provincia"]}</td>";
                     echo "<td>{$fila["CP"]}</td>";
-                    echo "<td>".$fila["fecha_nacimiento"]."</td>";
-                    echo "<td>{$fila["borrado"]}</td>";
-                    echo "<td>{$fila["foto"]}</td>";
+
+                    $fecha=DateTime::createFromFormat("Y-m-d",$fila["fecha_nacimiento"]);
+                    echo "<td>".$fecha->format("d/m/Y")."</td>";
+
+                    echo $fila["borrado"] ? "<td>Sí</td>" : "<td>No</td>";
+                    echo "<td><img src='../../imagenes/fotos/{$fila["foto"]}'></td>";
+                    echo "<td><a href='verUsuario.php?id={$fila["cod_usuario"]}'>Ver</a>
+                        <a href='modificar.php'>Modificar</a>
+                        <a href='borrar.php'>Borrar</a></td>";
                     echo "</tr>".PHP_EOL;
                 }
                 ?>
             </tbody>
         </table>
+
+        <form action="nuevoUsuario.php">
+            <input type="submit" name="add" value="Añadir usuario">
+        </form>
+
     <?php
 
 }
