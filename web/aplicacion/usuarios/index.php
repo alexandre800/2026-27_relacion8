@@ -68,7 +68,7 @@ function cuerpo(array $f){
                     echo "<td><img src='../../imagenes/fotos/{$fila["foto"]}'></td>";
                     echo "<td><a href='verUsuario.php?id={$fila["cod_usuario"]}'>Ver</a>
                         <a href='modificar.php'>Modificar</a>
-                        <a href='borrar.php'>Borrar</a></td>";
+                        <a href='borrarUsuario.php?id={$fila["cod_usuario"]}'>Borrar</a></td>";
                     echo "</tr>".PHP_EOL;
                 }
                 ?>

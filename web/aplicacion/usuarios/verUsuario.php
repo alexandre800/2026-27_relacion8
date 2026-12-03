@@ -82,7 +82,7 @@ function cuerpo(array $f)
     <form action="modificarUsuario.php">
         <input type="submit" name="modificar" value="Modificar">
     </form>
-    <form action="borrarUsuario.php">
+    <form action="borrarUsuario.php?id={$id}">
         <input type="submit" name="borrar" value="Borrar">
     </form>
 

@@ -25,8 +25,11 @@ $datos = [
 ];
 $errores = [];
 
+//envío del formulario de inserción
 if (isset($_POST["add"])) {
 
+    //---------validaciones:
+    //nick
     $nick = $_POST["nick"] ?? "";
     $datos["nick"] = $nick;
     if ($nick === "")
@@ -34,6 +37,7 @@ if (isset($_POST["add"])) {
     elseif (!validaCadena($nick, 50, ""))
         $errores["nick"] = "debe tener menos de 50 caracteres";
 
+    //nombre
     $nombre = $_POST["nombre"] ?? "";
     $datos["nombre"] = $nombre;
     if ($nombre === "")
@@ -41,6 +45,7 @@ if (isset($_POST["add"])) {
     elseif (!validaCadena($nombre, 50, ""))
         $errores["nombre"] = "debe tener menos de 50 caracteres";
 
+    //nif
     $nif = $_POST["nif"] ?? "";
     $datos["nif"] = $nif;
     if ($nif === "")
@@ -48,6 +53,7 @@ if (isset($_POST["add"])) {
     elseif (!validaExpresion($nif, "/^[0-9]{8}[A-Z]$/", ""))
         $errores["nif"] = "dni no válido (debe tener 8 números y una letra)";
 
+    //direccion
     $direccion = $_POST["direccion"] ?? "";
     $datos["direccion"] = $direccion;
     if ($direccion === "")
@@ -55,13 +61,15 @@ if (isset($_POST["add"])) {
     elseif (!validaCadena($direccion, 50, ""))
         $errores["direccion"] = "debe tener menos de 50 caracteres";
 
+    //poblacion
     $poblacion = $_POST["poblacion"] ?? "";
     $datos["poblacion"] = $poblacion;
     if ($poblacion === "")
         $errores["poblacion"] = "hace falta introducir la población";
     elseif (!validaCadena($poblacion, 30, ""))
-        $errores["poblacion"] = "debe tener menos de 50 caracteres";
+        $errores["poblacion"] = "debe tener menos de 30 caracteres";
 
+    //provincia
     $provincia = $_POST["provincia"] ?? "";
     $datos["provincia"] = $provincia;
     if ($provincia === "")
@@ -69,6 +77,7 @@ if (isset($_POST["add"])) {
     elseif (!validaCadena($provincia, 30, ""))
         $errores["provincia"] = "debe tener menos de 30 caracteres";
 
+    //codigo postal
     $cp = $_POST["CP"] ?? "";
     $datos["CP"] = $cp;
     if ($cp === "")
@@ -76,6 +85,7 @@ if (isset($_POST["add"])) {
     elseif (!validaExpresion($cp, "/^[0-9]{5}$/", "00000"))
         $errores["CP"] = "el código postal debe tener 5 dígitos";
 
+    //fecha nacimiento
     $fecha_nacimiento = $_POST["fecha_nacimiento"] ?? "";
     $datos["fecha_nacimiento"] = $fecha_nacimiento;
     if ($fecha_nacimiento === "")
@@ -83,16 +93,36 @@ if (isset($_POST["add"])) {
     elseif (!validaFecha($fecha_nacimiento, ""))
         $errores["fecha_nacimiento"] = "fecha no válida (debe ser formato d/m/Y)";
 
+    //borrado
     $borrado = isset($_POST["borrado"]) ? 1 : 0;
     $datos["borrado"] = $borrado;
 
-    $foto = $_POST["foto"] ?? "";
-    $datos["foto"] = $foto;
+    //foto
+    $foto = $_FILES["foto"] ?? "";
+    $nomFoto = "";
     if ($foto === "")
-        $foto = "persona1.png";
-    elseif (!validaCadena($foto, 50, ""))
-        $errores["foto"] = "la ruta de la foto debe tener menos de 50 caracteres";
+        $datos["foto"] = "user.png";
+    else {
 
+        $carac = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        
+        for ($i = 0; $i < 20; $i++) {
+            $nomFoto .= $carac[mt_rand(0, 60)];
+        }
+        $nomFoto .= ".jpg";
+
+        // Ruta donde guardar la imagen
+        $rutaDestino = "../../imagenes/fotos/" . $nomFoto;
+
+        // Crear una copia en la carpeta destino
+        move_uploaded_file($foto["tmp_name"], $rutaDestino);
+
+        $datos["foto"] = $nomFoto;
+
+    }
+    
+
+    //si no hay errores, se inserta el nuevo usuario
     if (!$errores) {
         $fechaDate = DateTime::createFromFormat('d/m/Y', $fecha_nacimiento);
         $fechaSQL = $fechaDate->format('Y-m-d');
@@ -101,13 +131,14 @@ if (isset($_POST["add"])) {
             values('{$nick}', '{$nombre}', '{$nif}', '{$direccion}',
                 '{$poblacion}', '{$provincia}', '{$cp}', 
                 '{$fechaSQL}',
-                '{$borrado}', '{$foto}');")){
+                '{$borrado}', '{$datos["foto"]}');")) {
 
-            $resul=mysqli_query($bd, "SELECT MAX(cod_usuario) as cod_usuario from usuarios;");
+            //redirige a verUsuario con el id del nuevo usuario
+            //obtenido de la base de datos con la siguiente consulta
+            $resul = mysqli_query($bd, "SELECT MAX(cod_usuario) as cod_usuario from usuarios;");
             $fila = mysqli_fetch_assoc($resul);
             header("location: verUsuario.php?id={$fila['cod_usuario']}");
-
-        }else{
+        } else { //página de error si falla el insert
             paginaError("error en la inserción");
             exit;
         }
@@ -136,7 +167,7 @@ function cuerpo(array $datos, array $errores)
 ?>
     <br><br>
     <h2>Datos del nuevo usuario</h2>
-    <form method="post">
+    <form method="post" enctype="multipart/form-data">
         <label for="nick">Nick:</label>
         <input type="text" name="nick" value=<?= $datos["nick"] ?? "" ?>>
         <?php
@@ -210,7 +241,7 @@ function cuerpo(array $datos, array $errores)
         <br><br>
 
         <label for="borrado">Borrado:</label>
-        <input type="checkbox" name="borrado" value= 1
+        <input type="checkbox" name="borrado" value=1 disabled
             <?= $datos["borrado"] ? "checked" : "" ?>>
         <br><br>
 
