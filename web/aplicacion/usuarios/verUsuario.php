@@ -4,7 +4,7 @@ include_once(dirname(__FILE__) . "/../../cabecera.php");
 include_once(dirname(__FILE__) . "/../config/acceso_bd.php");
 
 //controlador
-$id = intval($_GET["id"]) ?? -1;
+$id = intval($_GET["id"] ?? -1);
 if ($id == -1) {
     paginaError("No se ha indicado el usuario");
     exit;
@@ -14,7 +14,7 @@ $barra = [
     ["TEXTO" => "inicio", "ENLACE" => "../../index.php"],
     ["TEXTO" => "página principal", "ENLACE" => "../principal/index.php"],
     ["TEXTO" => "usuarios", "ENLACE" => "index.php"],
-    ["TEXTO" => "ver usuario", "ENLACE" => "verUsuario.php?id={$id}'.php"]
+    ["TEXTO" => "ver usuario", "ENLACE" => "verUsuario.php?id={$id}"]
 ];
 
 $consulta = mysqli_query($bd, "SELECT * from usuarios where cod_usuario=$id");
@@ -80,11 +80,14 @@ function cuerpo(array $f)
     <br><br>
 
     <form action="modificarUsuario.php">
+        <input type="hidden" name="id" value="<?php echo $f['cod_usuario']; ?>">
         <input type="submit" name="modificar" value="Modificar">
     </form>
-    <form action="borrarUsuario.php?id={$id}">
+    <form action="borrarUsuario.php" method="get">
+        <input type="hidden" name="id" value="<?php echo $f['cod_usuario']; ?>">
         <input type="submit" name="borrar" value="Borrar">
     </form>
+    <br><a href="index.php">Volver a usuarios</a>
 
 <?php
 

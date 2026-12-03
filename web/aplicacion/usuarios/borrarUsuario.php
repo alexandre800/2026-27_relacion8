@@ -4,7 +4,7 @@ include_once(dirname(__FILE__) . "/../../cabecera.php");
 include_once(dirname(__FILE__) . "/../config/acceso_bd.php");
 
 //controlador
-$id = intval($_GET["id"]) ?? -1;
+$id = intval($_GET["id"] ?? -1);
 if ($id == -1) {
     paginaError("No se ha indicado el usuario");
     exit;
@@ -14,11 +14,20 @@ $barra = [
     ["TEXTO" => "inicio", "ENLACE" => "../../index.php"],
     ["TEXTO" => "página principal", "ENLACE" => "../principal/index.php"],
     ["TEXTO" => "usuarios", "ENLACE" => "index.php"],
-    ["TEXTO" => "borrar usuario", "ENLACE" => "borrarUsuario.php?id={$id}'"]
+    ["TEXTO" => "borrar usuario", "ENLACE" => "borrarUsuario.php?id={$id}"]
 ];
 
 $consulta = mysqli_query($bd, "SELECT * from usuarios where cod_usuario=$id");
 $fila = mysqli_fetch_assoc($consulta);
+
+if(isset($_POST["borrar"])){
+    if(mysqli_query($bd, "DELETE from usuarios where cod_usuario=$id"))
+        header("location: index.php");
+    else{
+        paginaError("Error en el borrado");
+        exit;
+    }
+}
 
 //dibuja la plantilla de la vista
 inicioCabecera("APLICACION PRIMER TRIMESTRE");
@@ -38,7 +47,7 @@ function cuerpo(array $f)
 
 ?>
     <br><br>
-    <h2>Datos del usuario</h2>
+    <h2>Datos del usuario a borrar</h2>
     <label for="nick">Nick:</label>
     <input type="text" name="nick" readonly value=<?= $f["nick"] ?>>
     <br><br>
@@ -79,12 +88,12 @@ function cuerpo(array $f)
     <img src='../../imagenes/fotos/<?= $f["foto"] ?>'>
     <br><br>
 
-    <form action="borrarUsuario.php">
+    <form method="post">
         <input type="submit" name="borrar" value="Borrar">
     </form>
 
     <a href="index.php">Volver a usuarios</a>
-    <a href="verUsuario.php?id={$id}">Ver usuario</a>
+    <a href="verUsuario.php?id=<?= $f['cod_usuario'] ?>">Ver usuario</a>
 
 <?php
 
