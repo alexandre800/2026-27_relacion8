@@ -99,6 +99,19 @@ class ACLBD extends ACLBase{
      */
     public function getCodRole(string $nombre):int|false
     {
+
+        if (!$this->_hayConeccion)
+            return false;
+
+        $consulta = "SELECT cod_acl_role from acl_roles ".
+                    "where nombre = '$nombre'";
+        $resul = $this->_sqli->query($consulta)->fetch_assoc();
+        
+        if(isset($resul["cod_acl_role"]))
+            return $resul["cod_acl_role"];
+
+        return false;
+
     }
 
     /**
@@ -111,9 +124,8 @@ class ACLBD extends ACLBase{
         if (!$this->_hayConeccion)
             return false;
             
-        
         $consulta = "SELECT * from acl_roles ".
-                    "      where cod_acl_role = $codRole";
+                    "where cod_acl_role = $codRole";
 
         $resul = $this->_sqli->query($consulta)->fetch_assoc();
 
@@ -160,10 +172,18 @@ class ACLBD extends ACLBase{
      * @param integer $numero Número de permiso
      * @return boolean True si encuentra el role y lo tiene. False en cualquier otro caso
      */
-    function getPermisoRole(int $codRole, int $numero):bool
-    {
-             
-    }
+    function getPermisoRole(int $codRole, int $numero): bool
+{
+    if ($numero < 1 || $numero > 10)
+        return false;
+
+    $permisos = $this->getPermisosRole($codRole);
+
+    if ($permisos === false)
+        return false;
+
+    return $permisos[$numero];
+}
 
     /**
      * Función que añade un nuevo usuario a nuestra ACL
@@ -234,11 +254,19 @@ class ACLBD extends ACLBase{
      * @param integer $codUsuario Código del usuario a verificar
      * @return boolean Devuelve si existe o no el usuario
      */
-    function existeCodUsuario(int $codUsuario):bool
-    {
+    function existeCodUsuario(int $codUsuario): bool
+{
+    if (!$this->_hayConeccion)
+        return false;
 
-        
-    }
+    $consulta = "SELECT cod_acl_usuario
+                 FROM acl_usuarios
+                 WHERE cod_acl_usuario = $codUsuario";
+
+    $resul = $this->_sqli->query($consulta)->fetch_assoc();
+
+    return !is_null($resul);
+}
 
     /**
      * Verifica si existe o no un usuario con el nick dado
@@ -263,10 +291,26 @@ class ACLBD extends ACLBase{
      * @return boolean Devuelve true si existe el usuario y tiene la contraseña indicada. 
      * False en otro caso
      */
-    function esValido(string $nick, string $contrasena):bool
-    {
- 
-    }
+    function esValido(string $nick, string $contrasena): bool
+{
+    if (!$this->_hayConeccion)
+        return false;
+
+    $nick = mb_strtolower($nick);
+    $nick = $this->_sqli->escape_string(mb_substr($nick, 0, 50));
+
+    $contrasena = mb_substr(sha1($contrasena), 0, 64);
+
+    $consulta = "SELECT cod_acl_usuario
+                 FROM acl_usuarios
+                 WHERE nick='$nick'
+                 AND contrasenia='$contrasena'
+                 AND borrado=0";
+
+    $resul = $this->_sqli->query($consulta)->fetch_assoc();
+
+    return !is_null($resul);
+}
 
 
     /**
@@ -282,7 +326,7 @@ class ACLBD extends ACLBase{
         if (!$this->_hayConeccion)
             return false;
 
-        if ($this->existeCodigoUsuario($codUsuario)=== false)
+        if ($this->existeCodUsuario($codUsuario)=== false)
             return false;    
 
         $resul = $this->getPermisos($codUsuario);
@@ -300,10 +344,21 @@ class ACLBD extends ACLBase{
      * @return array|false Devuelve los permisos del usuario o false si 
      * no existe el usuario
      */
-    function getPermisos(int $codUsuario):array|false
-    {
+    function getPermisos(int $codUsuario): array|false
+{
+    if (!$this->_hayConeccion)
+        return false;
 
-    }
+    if ($this->existeCodUsuario($codUsuario) === false)
+        return false;
+
+    $role = $this->getUsuarioRole($codUsuario);
+
+    if ($role === false)
+        return false;
+
+    return $this->getPermisosRole($role);
+}
 
     /**
      * Función que devuelve el nombre de un usuario
@@ -316,7 +371,7 @@ class ACLBD extends ACLBase{
         if (!$this->_hayConeccion)
             return false;
 
-        if ($this->existeCodigoUsuario($codUsuario)=== false)
+        if ($this->existeCodUsuario($codUsuario)=== false)
             return false;    
             
         
@@ -343,7 +398,7 @@ class ACLBD extends ACLBase{
         if (!$this->_hayConeccion)
             return false;
             
-        if ($this->existeCodigoUsuario($codUsuario)=== false)
+        if ($this->existeCodUsuario($codUsuario)=== false)
             return false;    
         
         $consulta = "SELECT borrado FROM acl_usuarios ".
@@ -363,10 +418,25 @@ class ACLBD extends ACLBase{
      * @param integer $codUsuario Usuario a buscar
      * @return integer|false Devuelve el role del usuario o false si no existe.
      */
-    function getUsuarioRole(int $codUsuario):int|false
-    {
+    function getUsuarioRole(int $codUsuario): int|false
+{
+    if (!$this->_hayConeccion)
+        return false;
 
-    }
+    if ($this->existeCodUsuario($codUsuario) === false)
+        return false;
+
+    $consulta = "SELECT cod_acl_role
+                 FROM acl_usuarios
+                 WHERE cod_acl_usuario = $codUsuario";
+
+    $resul = $this->_sqli->query($consulta)->fetch_assoc();
+
+    if (is_null($resul))
+        return false;
+
+    return intval($resul["cod_acl_role"]);
+}
 
     /**
      * Función que asigna un nombre a un usuario
@@ -403,7 +473,7 @@ class ACLBD extends ACLBase{
         if (!$this->_hayConeccion)
             return false;
             
-        if ($this->existeCodigoUsuario($codUsuario)=== false)
+        if ($this->existeCodUsuario($codUsuario)=== false)
             return false;    
 
         //usando md5
@@ -435,7 +505,7 @@ class ACLBD extends ACLBase{
     {
         if (!$this->_hayConeccion)
             return false;
-        if ($this->existeCodigoUsuario($codUsuario)=== false)
+        if ($this->existeCodUsuario($codUsuario)=== false)
             return false;    
 
         $borrado=$borrado?"1":"0";
@@ -453,10 +523,23 @@ class ACLBD extends ACLBase{
      * @return boolean Devuelve true si ha podido asignar el role al usuario.
      * False si no existe el usuario, role o no ha podido asignarlo
      */
-    function setUsuarioRole(int $codUsuario, int $role):bool
-    {
+    function setUsuarioRole(int $codUsuario, int $role): bool
+{
+    if (!$this->_hayConeccion)
+        return false;
 
-    }
+    if ($this->existeCodUsuario($codUsuario) === false)
+        return false;
+
+    if ($this->existeRole($role) === false)
+        return false;
+
+    $consulta = "UPDATE acl_usuarios
+                 SET cod_acl_role = $role
+                 WHERE cod_acl_usuario = $codUsuario";
+
+    return $this->_sqli->query($consulta);
+}
 
 
     /**
@@ -468,9 +551,8 @@ class ACLBD extends ACLBase{
     function dameUsuarios():array
     {
         if (!$this->_hayConeccion)
-            return false;
+            return [];
 
-        
         $consulta = "SELECT cod_acl_usuario, nick ".
                     "      from acl_usuarios ".
                     "ORDER BY cod_acl_usuario";
@@ -490,11 +572,24 @@ class ACLBD extends ACLBase{
      *
      * @return array Array con todos los roles existentes
      */
-    function dameRoles():array
-    {
- 
-    }
+    function dameRoles(): array
+{
+    if (!$this->_hayConeccion)
+        return [];
 
+    $consulta = "SELECT cod_acl_role, nombre
+                 FROM acl_roles
+                 ORDER BY cod_acl_role";
+
+    $datos = $this->_sqli->query($consulta);
+
+    $res = [];
+
+    while ($fila = $datos->fetch_assoc())
+        $res[(int)$fila["cod_acl_role"]] = $fila["nombre"];
+
+    return $res;
+}
 }
 
 ?>
