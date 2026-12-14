@@ -4,7 +4,7 @@ include_once(dirname(__FILE__) . "/../../cabecera.php");
 include_once(dirname(__FILE__) . "/../config/acceso_bd.php");
 include_once(dirname(__FILE__) . "/../../scripts/librerias/validacion.php");
 
-if(!$acceso->puedePermiso(2) || !$acceso->puedePermiso(3)){
+if (!$acceso->puedePermiso(2) || !$acceso->puedePermiso(3)) {
     paginaError("No tiene permisos necesarios para acceder a esta página");
     exit;
 }
@@ -20,6 +20,8 @@ $datos = [
     "nick" => "",
     "nombre" => "",
     "nif" => "",
+    "passwd" => "",
+    "codRole" => 0,
     "direccion" => "",
     "poblacion" => "",
     "provincia" => "",
@@ -57,6 +59,16 @@ if (isset($_POST["add"])) {
         $errores["nif"] = "hace falta introducir el nif";
     elseif (!validaExpresion($nif, "/^[0-9]{8}[A-Z]$/", ""))
         $errores["nif"] = "dni no válido (debe tener 8 números y una letra)";
+
+    //contraseña
+    $passwd = $_POST["passwd"] ?? "";
+    $datos["passwd"] = $passwd;
+    if ($passwd === "")
+        $errores["passwd"] = "hace falta introducir la contraseña";
+
+    //role
+    $codRole = $_POST["codRole"] ?? 0;
+    $datos["codRole"] = $codRole;
 
     //direccion
     $direccion = $_POST["direccion"] ?? "";
@@ -110,7 +122,7 @@ if (isset($_POST["add"])) {
     else {
 
         $carac = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-        
+
         for ($i = 0; $i < 20; $i++) {
             $nomFoto .= $carac[mt_rand(0, 60)];
         }
@@ -123,26 +135,32 @@ if (isset($_POST["add"])) {
         move_uploaded_file($foto["tmp_name"], $rutaDestino);
 
         $datos["foto"] = $nomFoto;
-
     }
-    
+
 
     //si no hay errores, se inserta el nuevo usuario
     if (!$errores) {
         $fechaDate = DateTime::createFromFormat('d/m/Y', $fecha_nacimiento);
         $fechaSQL = $fechaDate->format('Y-m-d');
-        if (mysqli_query($bd, "INSERT into usuarios(nick, nombre, nif, direccion,
+
+        if ($acl->anadirUsuario($nombre, $nick, $passwd, $codRole)) {
+
+            if (mysqli_query($bd, "INSERT into usuarios(nick, nombre, nif, direccion,
                 poblacion, provincia, CP, fecha_nacimiento, borrado, foto) 
             values('{$nick}', '{$nombre}', '{$nif}', '{$direccion}',
                 '{$poblacion}', '{$provincia}', '{$cp}', 
                 '{$fechaSQL}',
                 '{$borrado}', '{$datos["foto"]}');")) {
 
-            //redirige a verUsuario con el id del nuevo usuario
-            //obtenido de la base de datos con la siguiente consulta
-            $resul = mysqli_query($bd, "SELECT MAX(cod_usuario) as cod_usuario from usuarios;");
-            $fila = mysqli_fetch_assoc($resul);
-            header("location: verUsuario.php?id={$fila['cod_usuario']}");
+                //redirige a verUsuario con el id del nuevo usuario
+                //obtenido de la base de datos con la siguiente consulta
+                $resul = mysqli_query($bd, "SELECT MAX(cod_usuario) as cod_usuario from usuarios;");
+                $fila = mysqli_fetch_assoc($resul);
+                header("location: verUsuario.php?id={$fila['cod_usuario']}");
+            } else { //página de error si falla el insert
+                paginaError("error en la inserción");
+                exit;
+            }
         } else { //página de error si falla el insert
             paginaError("error en la inserción");
             exit;
@@ -158,7 +176,7 @@ inicioCabecera("APLICACION PRIMER TRIMESTRE");
 cabecera();
 finCabecera();
 inicioCuerpo("Relacion 9", $barra);
-cuerpo($datos, $errores); //llamo a la vista
+cuerpo($datos, $errores, $acl); //llamo a la vista
 finCuerpo();
 
 // **********************************************************
@@ -166,7 +184,7 @@ finCuerpo();
 function cabecera() {}
 
 //vista
-function cuerpo(array $datos, array $errores)
+function cuerpo(array $datos, array $errores, ACLBD $acl)
 {
 
 ?>
@@ -198,6 +216,25 @@ function cuerpo(array $datos, array $errores)
             echo "<span style='color:red'>{$errores["nif"]}</span>";
         }
         ?>
+        <br><br>
+
+        <label for="passwd">Contraseña:</label>
+        <input type="password" id="passwd" name="passwd" value=<?= $datos["passwd"] ?? "" ?>>
+        <?php
+        if (isset($errores["passwd"])) {
+            echo "<span style='color:red'>{$errores["passwd"]}</span>";
+        }
+        ?>
+        <br><br>
+
+        <label for="codRole">Rol:</label>
+        <select id="codRole" name="codRole">
+            <?php 
+            foreach($acl->dameRoles() as $clave=>$valor){
+                echo "<option value='{$clave}'>{$valor}</option>";
+            }
+            ?>
+        </select>
         <br><br>
 
         <label for="direccion">Dirección:</label>

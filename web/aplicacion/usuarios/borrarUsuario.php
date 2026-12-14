@@ -25,9 +25,10 @@ $consulta = mysqli_query($bd, "SELECT * from usuarios where cod_usuario=$id");
 $fila = mysqli_fetch_assoc($consulta);
 
 if(isset($_POST["borrar"])){
-    if(mysqli_query($bd, "DELETE from usuarios where cod_usuario=$id"))
+    if(mysqli_query($bd, "UPDATE usuarios set borrado='1' where cod_usuario=$id")){
+        $acl->setBorrado($id, true);
         header("location: index.php");
-    else{
+    }else{
         paginaError("Error en el borrado");
         exit;
     }
@@ -92,7 +93,7 @@ function cuerpo(array $f)
     <img src='../../imagenes/fotos/<?= $f["foto"] ?>'>
     <br><br>
 
-    <form method="post">
+    <form method="post" onsubmit="return confirm('¿Seguro que deseas borrar este usuario?');">
         <input type="submit" name="borrar" value="Borrar">
     </form>
 

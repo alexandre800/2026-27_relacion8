@@ -39,7 +39,6 @@ class ACLBD extends ACLBase{
             if (isset($permisos[$cont])) {
                 $aPermisos[$cont] = isset($permisos[$cont]) && (boolean)$permisos[$cont]?'1':'0';
             }
-            
             else {
                 $aPermisos[$cont] = '0';
             }
@@ -214,7 +213,7 @@ class ACLBD extends ACLBase{
         //$contrasena=md5($this->_prefijo.$contrasena);
        
         //usando sha1
-        $contrasena=mb_substr(sha1($contrasena),0,64);
+        $contrasena=hash('sha256', $contrasena);
         
         //usando blowfish
         //$contrasena= password_hash($contrasena, PASSWORD_BCRYPT);
@@ -480,7 +479,7 @@ class ACLBD extends ACLBase{
         //$contrasenia=md5($this->_prefijo.$contrasenia);
        
         //usando sha1
-        $contrasenia=mb_substr(sha1($contrasenia),0,64);
+        $contrasenia=hash('sha256', $contrasenia);
         
         //usando blowfish
         //$contrasenia= password_hash($contrasenia, PASSWORD_BCRYPT);

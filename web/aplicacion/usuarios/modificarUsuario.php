@@ -9,7 +9,7 @@ if ($id == -1) {
     paginaError("No se ha indicado el usuario");
     exit;
 }
-if(!$acceso->puedePermiso(2) || !$acceso->puedePermiso(3)){
+if (!$acceso->puedePermiso(2) || !$acceso->puedePermiso(3)) {
     paginaError("No tiene permisos necesarios para acceder a esta página");
     exit;
 }
@@ -32,6 +32,8 @@ $datos = [
     "nick" => $fila["nick"],
     "nombre" => $fila["nombre"],
     "nif" => $fila["nif"],
+    "passwd" => "",
+    "codRole" => $acl->getUsuarioRole($fila["cod_usuario"]),
     "direccion" => $fila["direccion"],
     "poblacion" => $fila["poblacion"],
     "provincia" => $fila["provincia"],
@@ -46,6 +48,8 @@ $errores = [];
 if (isset($_POST["add"])) {
 
     //---------validaciones:
+    $codUsu = $fila["cod_usuario"];
+
     //nick
     $nick = $fila["nick"];
 
@@ -64,6 +68,15 @@ if (isset($_POST["add"])) {
         $errores["nif"] = "hace falta introducir el nif";
     elseif (!validaExpresion($nif, "/^[0-9]{8}[A-Z]$/", ""))
         $errores["nif"] = "dni no válido (debe tener 8 números y una letra)";
+
+    //contraseña
+    $passwd = $_POST["passwd"] ?? "";
+    if ($passwd === "")
+        $errores["passwd"] = "hace falta introducir la contraseña";
+
+    //role
+    $codRole = $_POST["codRole"] ?? 0;
+    $datos["codRole"] = $codRole;
 
     //direccion
     $direccion = $_POST["direccion"] ?? "";
@@ -117,7 +130,7 @@ if (isset($_POST["add"])) {
     else {
 
         $carac = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-        
+
         for ($i = 0; $i < 20; $i++) {
             $nomFoto .= $carac[mt_rand(0, 60)];
         }
@@ -130,9 +143,8 @@ if (isset($_POST["add"])) {
         move_uploaded_file($foto["tmp_name"], $rutaDestino);
 
         $datos["foto"] = $nomFoto;
-
     }
-    
+
 
     //si no hay errores, se modifica el usuario
     if (!$errores) {
@@ -146,10 +158,32 @@ if (isset($_POST["add"])) {
                 foto='{$datos["foto"]}' 
                 where cod_usuario={$datos["cod_usuario"]}")) {
 
+            $acl->setNombre($codUsu, $nombre);
+            $acl->setContrasenia($codUsu, $passwd);
+            $acl->setBorrado($codUsu, $borrado);
+            $acl->setUsuarioRole($codUsu, $codRole);
+
             //redirige a verUsuario con el id del usuario actualizado
             header("location: verUsuario.php?id={$datos['cod_usuario']}");
         } else { //página de error si falla el update
             paginaError("error en la modificación");
+            exit;
+        }
+    }
+}
+
+if (isset($_POST["modifPasswd"])) {
+
+    $passwd1 = $_POST["passwd1"] ?? "";
+    if ($passwd1 === "")
+        $errores["passwd1"] = "hace falta introducir la contraseña";
+
+    if (!$errores) {
+
+        if ($acl->setContrasenia($datos['cod_usuario'], $passwd1))
+            header("location: verUsuario.php?id={$datos['cod_usuario']}");
+        else {
+            paginaError("error en el cambio de contraseña");
             exit;
         }
     }
@@ -160,7 +194,7 @@ inicioCabecera("APLICACION PRIMER TRIMESTRE");
 cabecera();
 finCabecera();
 inicioCuerpo("Relacion 9", $barra);
-cuerpo($datos, $errores); //llamo a la vista
+cuerpo($datos, $errores, $acl); //llamo a la vista
 finCuerpo();
 
 // **********************************************************
@@ -168,10 +202,24 @@ finCuerpo();
 function cabecera() {}
 
 //vista
-function cuerpo(array $datos, array $errores)
+function cuerpo(array $datos, array $errores, ACLBD $acl)
 {
 
 ?>
+    <br><br>
+    <h2>Para cambiar solo la contraseña:</h2>
+    <form method="post">
+        <label for="passwd">Contraseña:</label>
+        <input type="password" id="passwd1" name="passwd1" value=<?= $datos["passwd"] ?? "" ?>>
+        <?php
+        if (isset($errores["passwd1"])) {
+            echo "<span style='color:red'>{$errores["passwd1"]}</span>";
+        }
+        ?>
+        <br><br>
+        <input type="submit" name="modifPasswd" value="Cambiar contraseña">
+    </form>
+
     <br><br>
     <h2>Datos del nuevo usuario</h2>
     <form method="post" enctype="multipart/form-data">
@@ -200,6 +248,28 @@ function cuerpo(array $datos, array $errores)
             echo "<span style='color:red'>{$errores["nif"]}</span>";
         }
         ?>
+        <br><br>
+
+        <label for="passwd">Contraseña:</label>
+        <input type="text" id="passwd" name="passwd" value=<?= $datos["passwd"] ?? "" ?>>
+        <?php
+        if (isset($errores["passwd"])) {
+            echo "<span style='color:red'>{$errores["passwd"]}</span>";
+        }
+        ?>
+        <br><br>
+
+        <label for="codRole">Rol:</label>
+        <select id="codRole" name="codRole">
+            <?php
+            foreach ($acl->dameRoles() as $clave => $valor) {
+                echo "<option value='{$clave}'";
+                if(!$acl->getUsuarioRole($datos["cod_usuario"]))
+                    echo " selected";
+                echo ">{$valor}</option>";
+            }
+            ?>
+        </select>
         <br><br>
 
         <label for="direccion">Dirección:</label>
@@ -256,9 +326,7 @@ function cuerpo(array $datos, array $errores)
         <input type="file" name="foto" accept="image/*">
         <br><br>
 
-        <label for="add">
-            <input type="submit" name="add" value="Modificar">
-        </label>
+        <input type="submit" name="add" value="Modificar">
 
     </form>
 
