@@ -9,6 +9,10 @@ if ($id == -1) {
     paginaError("No se ha indicado el usuario");
     exit;
 }
+if(!$acceso->puedePermiso(2) || !$acceso->puedePermiso(3)){
+    paginaError("No tiene permisos necesarios para acceder a esta página");
+    exit;
+}
 
 $barra = [
     ["TEXTO" => "inicio", "ENLACE" => "../../index.php"],

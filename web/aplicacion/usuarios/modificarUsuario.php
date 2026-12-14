@@ -9,6 +9,10 @@ if ($id == -1) {
     paginaError("No se ha indicado el usuario");
     exit;
 }
+if(!$acceso->puedePermiso(2) || !$acceso->puedePermiso(3)){
+    paginaError("No tiene permisos necesarios para acceder a esta página");
+    exit;
+}
 
 $barra = [
     ["TEXTO" => "inicio", "ENLACE" => "../../index.php"],
@@ -43,12 +47,7 @@ if (isset($_POST["add"])) {
 
     //---------validaciones:
     //nick
-    $nick = $_POST["nick"] ?? "";
-    $datos["nick"] = $nick;
-    if ($nick === "")
-        $errores["nick"] = "hace falta introducir el nick";
-    elseif (!validaCadena($nick, 50, ""))
-        $errores["nick"] = "debe tener menos de 50 caracteres";
+    $nick = $fila["nick"];
 
     //nombre
     $nombre = $_POST["nombre"] ?? "";
@@ -177,7 +176,7 @@ function cuerpo(array $datos, array $errores)
     <h2>Datos del nuevo usuario</h2>
     <form method="post" enctype="multipart/form-data">
         <label for="nick">Nick:</label>
-        <input type="text" name="nick" value=<?= $datos["nick"] ?? "" ?>>
+        <input type="text" readonly name="nick" value=<?= $datos["nick"] ?? "" ?>>
         <?php
         if (isset($errores["nick"])) {
             echo "<span style='color:red'>{$errores["nick"]}</span>";

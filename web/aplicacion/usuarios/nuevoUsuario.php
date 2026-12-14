@@ -4,6 +4,11 @@ include_once(dirname(__FILE__) . "/../../cabecera.php");
 include_once(dirname(__FILE__) . "/../config/acceso_bd.php");
 include_once(dirname(__FILE__) . "/../../scripts/librerias/validacion.php");
 
+if(!$acceso->puedePermiso(2) || !$acceso->puedePermiso(3)){
+    paginaError("No tiene permisos necesarios para acceder a esta página");
+    exit;
+}
+
 $barra = [
     ["TEXTO" => "inicio", "ENLACE" => "../../index.php"],
     ["TEXTO" => "página principal", "ENLACE" => "../principal/index.php"],

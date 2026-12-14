@@ -9,6 +9,10 @@ if ($id == -1) {
     paginaError("No se ha indicado el usuario");
     exit;
 }
+if (!$acceso->puedePermiso(2)) {
+    paginaError("No tiene permisos necesarios para acceder a esta página");
+    exit;
+}
 
 $barra = [
     ["TEXTO" => "inicio", "ENLACE" => "../../index.php"],
@@ -25,7 +29,7 @@ inicioCabecera("APLICACION PRIMER TRIMESTRE");
 cabecera();
 finCabecera();
 inicioCuerpo("Relacion 9", $barra);
-cuerpo($fila); //llamo a la vista
+cuerpo($fila, $acceso); //llamo a la vista
 finCuerpo();
 
 // **********************************************************
@@ -33,7 +37,7 @@ finCuerpo();
 function cabecera() {}
 
 //vista
-function cuerpo(array $f)
+function cuerpo(array $f, Acceso $acceso)
 {
 
 ?>
@@ -79,14 +83,21 @@ function cuerpo(array $f)
     <img src='../../imagenes/fotos/<?= $f["foto"] ?>'>
     <br><br>
 
-    <form action="modificarUsuario.php">
-        <input type="hidden" name="id" value="<?php echo $f['cod_usuario']; ?>">
-        <input type="submit" name="modificar" value="Modificar">
-    </form>
-    <form action="borrarUsuario.php" method="get">
-        <input type="hidden" name="id" value="<?php echo $f['cod_usuario']; ?>">
-        <input type="submit" name="borrar" value="Borrar">
-    </form>
+    <?php
+
+    if ($acceso->puedePermiso(3)) { ?>
+        <form action="modificarUsuario.php">
+            <input type="hidden" name="id" value="<?php echo $f['cod_usuario']; ?>">
+            <input type="submit" name="modificar" value="Modificar">
+        </form>
+        <form action="borrarUsuario.php" method="get">
+            <input type="hidden" name="id" value="<?php echo $f['cod_usuario']; ?>">
+            <input type="submit" name="borrar" value="Borrar">
+        </form>
+    <?php
+    }
+    ?>
+
     <br><a href="index.php">Volver a usuarios</a>
 
 <?php

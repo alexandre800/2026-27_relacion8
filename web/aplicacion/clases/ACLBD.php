@@ -299,7 +299,7 @@ class ACLBD extends ACLBase{
     $nick = mb_strtolower($nick);
     $nick = $this->_sqli->escape_string(mb_substr($nick, 0, 50));
 
-    $contrasena = mb_substr(sha1($contrasena), 0, 64);
+    $contrasena = hash('sha256', $contrasena);
 
     $consulta = "SELECT cod_acl_usuario
                  FROM acl_usuarios

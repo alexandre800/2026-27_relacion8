@@ -42,11 +42,6 @@ CREATE TABLE `acl_roles` (
   `perm10` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_spanish2_ci;
 
---
--- Volcado de datos para la tabla `acl_roles`
---
-
-
 -- --------------------------------------------------------
 
 --
@@ -62,18 +57,6 @@ CREATE TABLE `acl_usuarios` (
   `borrado` tinyint(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_spanish2_ci;
 
---
--- Volcado de datos para la tabla `acl_usuarios`
---
-
-
-
--- -----------------------------------------------------
-
-
---
--- Índices para tablas volcadas
---
 
 --
 -- Indices de la tabla `acl_roles`
@@ -91,24 +74,55 @@ ALTER TABLE `acl_usuarios`
   ADD KEY `cod_acl_role` (`cod_acl_role`);
 
 
+--
+-- Índices para tablas volcadas
+--
 
 --
 -- AUTO_INCREMENT de la tabla `acl_roles`
 --
 ALTER TABLE `acl_roles`
-  MODIFY `cod_acl_role` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=0;
+  MODIFY `cod_acl_role` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
 
 --
 -- AUTO_INCREMENT de la tabla `acl_usuarios`
 --
 ALTER TABLE `acl_usuarios`
-  MODIFY `cod_acl_usuario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=0;
+  MODIFY `cod_acl_usuario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
 
 --
 ALTER TABLE `acl_usuarios`
   ADD CONSTRAINT `fk_acl_roles_1` FOREIGN KEY (`cod_acl_role`) REFERENCES `acl_roles` (`cod_acl_role`) ON DELETE NO ACTION ON UPDATE CASCADE;
 COMMIT;
 
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+--
+-- Volcado de datos para la tabla `acl_roles`
+--
+
+INSERT INTO acl_roles (
+    nombre,
+    perm1, perm2, perm3, perm4, perm5,
+    perm6, perm7, perm8, perm9, perm10
+) VALUES (
+    'admin',
+    1, 1, 1, 0, 0,
+    0, 0, 0, 0, 0
+);
+
+--
+-- Volcado de datos para la tabla `acl_usuarios`
+--
+
+INSERT INTO acl_usuarios (
+    nick,
+    nombre,
+    contrasenia,
+    cod_acl_role,
+    borrado
+) VALUES (
+    'pedro',
+    'pedro',
+    SHA2('1234', 256),
+    1,
+    0
+);

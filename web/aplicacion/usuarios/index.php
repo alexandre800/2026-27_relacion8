@@ -3,6 +3,11 @@
 include_once(dirname(__FILE__) . "/../../cabecera.php");
 include_once(dirname(__FILE__) . "/../config/acceso_bd.php");
 
+if(!$acceso->puedePermiso(2)){
+    paginaError("No tiene permisos necesarios para acceder a esta página");
+    exit;
+}
+
 $barra=[
     ["TEXTO" => "inicio", "ENLACE" => "../../index.php"],
     ["TEXTO" => "página principal", "ENLACE" => "../principal/index.php"],

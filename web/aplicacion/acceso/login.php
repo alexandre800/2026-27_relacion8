@@ -18,14 +18,14 @@ if (isset($_POST["registrar"])) {
     $passwd = $_POST["passwd"] ?? "";
 
     // Comprueba si el usuario y contraseña son válidos
-    if ($aclArray->esValido($nick, $passwd)) {
+    if ($acl->esValido($nick, $passwd)) {
 
         //necesitamos el codigo del usuario antes de registrarlo
-        $codUsuario = $aclArray->getCodUsuario($nick);
+        $codUsuario = $acl->getCodUsuario($nick);
         if ($acceso->registrarUsuario(
             $nick,
-            $aclArray->getNombre($codUsuario),
-            $aclArray->getPermisos($codUsuario)
+            $acl->getNombre($codUsuario),
+            $acl->getPermisos($codUsuario)
         )) {//si no hay fallos, devuelve a index
             header("location: ../principal/index.php");
         } else

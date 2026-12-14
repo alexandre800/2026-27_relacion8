@@ -1,6 +1,6 @@
 <?php
 
-include_once(dirname(__FILE__) . "/../../cabecera.php");
+// include_once(dirname(__FILE__) . "/../../cabecera.php");
 
 //controlador
 mysqli_report(MYSQLI_REPORT_OFF);
@@ -17,8 +17,8 @@ if($bd->connect_errno){
 }
 $bd->set_charset("utf8");
 
-$consulta=mysqli_query($bd, "SELECT * from usuarios");
-$filas=[];
-while($fila = mysqli_fetch_assoc($consulta)){
-    $filas[]=$fila;
-}
+// $consulta=mysqli_query($bd, "SELECT * from usuarios");
+// $filas=[];
+// while($fila = mysqli_fetch_assoc($consulta)){
+//     $filas[]=$fila;
+// }

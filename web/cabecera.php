@@ -1,4 +1,7 @@
 <?php
+
+include_once(dirname(__FILE__) . "/aplicacion/config/acceso_bd.php");
+
 define("RUTABASE", dirname(__FILE__));
 //define("MODO_TRABAJO","produccion"); //en "produccion o en desarrollo
 define("MODO_TRABAJO", "desarrollo"); //en "produccion o en desarrollo
@@ -39,5 +42,5 @@ const COLORESFONDO = [
 
 session_start();//inicia la sesion
 
-$aclArray = new ACLArray();
+$acl = new ACLBD($servidor, $usuario, $contrasenia, $basedatos);
 $acceso = new Acceso();
